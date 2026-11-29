@@ -5,7 +5,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -18,9 +18,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf automake libtool libtool-bin pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev m4
-          sudo mkdir -p /usr/share/aclocal
-          find /usr -name "libtool.m4" -o -name "lt*.m4" 2>/dev/null | xargs -r -I{} sudo cp -n {} /usr/share/aclocal/ || true
+          sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf automake libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
 
       - name: Install Buildozer and Cython
         run: |
@@ -34,13 +32,12 @@ jobs:
           sed -i 's/^package.name = .*/package.name = streetgame/' buildozer.spec
           sed -i 's/^package.domain = .*/package.domain = org.friends/' buildozer.spec
           sed -i 's/^orientation = .*/orientation = landscape/' buildozer.spec
-          sed -i 's/^#requirements = .*/requirements = python3,sdl2,pygame/' buildozer.spec
-          sed -i 's/^requirements = .*/requirements = python3,sdl2,pygame/' buildozer.spec
+          sed -i 's/^#requirements = .*/requirements = python3,sdl2,pygame,libffi/' buildozer.spec
+          sed -i 's/^requirements = .*/requirements = python3,sdl2,pygame,libffi/' buildozer.spec
+          sed -i 's/^#p4a.branch = .*/p4a.branch = develop/' buildozer.spec
+          sed -i 's/^p4a.branch = .*/p4a.branch = develop/' buildozer.spec
 
       - name: Build APK
-        env:
-          ACLOCAL_PATH: /usr/share/aclocal
-          ACLOCAL: aclocal -I /usr/share/aclocal
         run: yes | buildozer android debug
 
       - name: Upload APK artifact
