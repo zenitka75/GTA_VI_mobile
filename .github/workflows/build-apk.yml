@@ -32,21 +32,30 @@ jobs:
           with open("buildozer.spec", "r", encoding="utf-8") as f:
               lines = f.readlines()
 
+          targets = {
+              "title": "title = Street Game\n",
+              "package.name": "package.name = streetgame\n",
+              "package.domain": "package.domain = org.friends\n",
+              "orientation": "orientation = landscape\n",
+              "requirements": "requirements = python3,sdl2,pygame,libffi\n",
+              "p4a.branch": "p4a.branch = develop\n",
+          }
+          seen = set()
           out = []
+
           for line in lines:
-              s = line.lstrip("#").strip()
-              if s.startswith("title ="):
-                  out.append("title = Street Game\n")
-              elif s.startswith("package.name ="):
-                  out.append("package.name = streetgame\n")
-              elif s.startswith("package.domain ="):
-                  out.append("package.domain = org.friends\n")
-              elif s.startswith("orientation ="):
-                  out.append("orientation = landscape\n")
-              elif s.startswith("requirements ="):
-                  out.append("requirements = python3,sdl2,pygame,libffi\n")
-              elif s.startswith("p4a.branch ="):
-                  out.append("p4a.branch = develop\n")
+              stripped = line.lstrip("#").strip()
+              matched_key = None
+              for key in targets:
+                  if stripped.startswith(f"{key} =") or stripped == f"{key}=":
+                      matched_key = key
+                      break
+
+              if matched_key:
+                  if matched_key not in seen:
+                      seen.add(matched_key)
+                      out.append(targets[matched_key])
+                  # дубликаты той же опции пропускаем, чтобы не было DuplicateOptionError
               else:
                   out.append(line)
 
