@@ -36,6 +36,8 @@ jobs:
           sed -i 's/^requirements = .*/requirements = python3,sdl2,pygame/' buildozer.spec
 
       - name: Build APK
+        env:
+          ACLOCAL_PATH: /usr/share/aclocal
         run: yes | buildozer android debug
 
       - name: Upload APK artifact
