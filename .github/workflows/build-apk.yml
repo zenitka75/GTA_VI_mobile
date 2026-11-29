@@ -36,7 +36,7 @@ jobs:
           sed -i 's/^requirements = .*/requirements = python3,pygame/' buildozer.spec
 
       - name: Build APK
-        run: buildozer android debug
+        run: yes | buildozer android debug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
